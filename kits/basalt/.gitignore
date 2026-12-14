@@ -1,0 +1,30 @@
+node_modules/
+dist/
+generated/
+.turbo/
+**/.vitepress/cache/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+coverage/
+
+.demo-build/
+
+# Generated typedoc API reference (built by docs:api)
+apps/docs/reference/api/
+
+# npm auth token — never commit
+.npmrc
+
+# Generated per-package reference pages (built by docs:packages)
+apps/docs/reference/packages/
+
+# Generated typedoc config (built by docs:api → gen-typedoc.mjs)
+apps/docs/typedoc.json
+apps/docs/typedoc.tsconfig.json
+packages/create-app/.scaffold-typecheck/
+
+# Local git worktrees created by Claude Code agents — never commit
+.claude/worktrees/

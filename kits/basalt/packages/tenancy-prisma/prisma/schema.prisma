@@ -1,0 +1,40 @@
+// Reference schema for @basaltkit/tenancy-prisma.
+//
+// Copy these models into your app's schema.prisma (or run `basalt prisma:sync`),
+// run `prisma migrate dev`, and pass the generated client to `prismaTenantSource()`.
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Tenant {
+  id      String         @id
+  // The open tenant record ({ id, ...anything }) as JSON — attach whatever
+  // per-tenant fields you like; they round-trip unchanged.
+  data    Json
+  domains TenantDomain[]
+
+  @@map("tenants")
+}
+
+model TenantDomain {
+  domain            String    @id
+  tenantId          String
+  // Custom-domain verification (PrismaDomainStore). A row with a NULL token
+  // mirrors `tenant.domains` and is written by PrismaTenantSource; a row with a
+  // token is a CustomDomains claim, which the source never deletes, and which
+  // only resolves a request once `verified` is true.
+  verificationToken String?
+  verified          Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  verifiedAt        DateTime?
+  tenant            Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("tenant_domains")
+}

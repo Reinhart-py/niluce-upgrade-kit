@@ -1,0 +1,60 @@
+{
+  "name": "@basaltkit/billing-ui",
+  "version": "2.0.0",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "description": "A self-contained HTML page for @basaltkit/subscriptions: show the current plan and available plans, subscribe/switch via hosted Checkout, and manage billing via the Customer Portal. Zero dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@basaltkit/core": "workspace:^",
+    "@basaltkit/http": "workspace:^"
+  },
+  "peerDependencies": {
+    "@basaltkit/subscriptions": "workspace:^"
+  },
+  "devDependencies": {
+    "@basaltkit/auth": "workspace:^",
+    "@basaltkit/fastify": "workspace:^",
+    "@basaltkit/subscriptions": "workspace:^",
+    "@basaltkit/tenancy": "workspace:^",
+    "@basaltkit/tsconfig": "workspace:^",
+    "@types/node": "^26.6.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5",
+    "zod": "^4.6.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/basaltkit/basalt.git",
+    "directory": "packages/billing-ui"
+  },
+  "homepage": "https://github.com/basaltkit/basalt/tree/main/packages/billing-ui#readme",
+  "bugs": "https://github.com/basaltkit/basalt/issues",
+  "keywords": [
+    "basalt",
+    "typescript",
+    "saas",
+    "billing",
+    "ui"
+  ]
+}

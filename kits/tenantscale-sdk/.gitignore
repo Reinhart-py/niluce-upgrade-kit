@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.turbo/
+coverage/
+.next/
+*.tsbuildinfo
+.DS_Store
+*.tgz
+package-lock.json
+.env
+.env.local
+.env.*.local
+.hermes
+coverage-summary.json
+merge_simulation.txt
+PR_DESCRIPTION.md

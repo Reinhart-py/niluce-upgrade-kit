@@ -1,0 +1,67 @@
+{
+  "name": "@tenantscale/next",
+  "version": "0.1.1",
+  "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs && tsc --emitDeclarationOnly",
+    "dev": "tsup src/index.ts --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "oxlint src/"
+  },
+  "peerDependencies": {
+    "@tenantscale/sdk": "workspace:*",
+    "next": "^14.0.0 || ^15.0.0"
+  },
+  "dependencies": {
+    "@tenantscale/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.4",
+    "next": "~16.2.12",
+    "next-test-api-route-handler": "^5.0.7",
+    "tsup": "^8.5.1",
+    "typescript": "^7.0.2"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TenantScale/sdk.git",
+    "directory": "packages/next"
+  },
+  "keywords": [
+    "multi-tenant",
+    "saas",
+    "nextjs",
+    "next",
+    "middleware",
+    "tenant-isolation",
+    "b2b",
+    "tenantscale"
+  ],
+  "bugs": {
+    "url": "https://github.com/TenantScale/sdk/issues"
+  },
+  "homepage": "https://github.com/TenantScale/sdk",
+  "engines": {
+    "node": ">=22"
+  }
+}

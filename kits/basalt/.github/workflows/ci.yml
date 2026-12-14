@@ -1,0 +1,276 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # A raw control character inside a regex literal makes git treat the file
+      # as binary: `git diff` shows `Bin`, and `grep` (a reviewer's or a security
+      # sweep's) SKIPS it silently. Three shipped files reached final review that
+      # way, one of them 630 lines of HTTP routes. Escapes (\u0000) read the same
+      # to the engine and keep the file reviewable.
+      - name: Source files must be text
+        run: |
+          binary=$(comm -23 <(git ls-files -- '*.ts' '*.tsx' '*.js' '*.mjs' | sort) <(git grep -Il '' -- '*.ts' '*.tsx' '*.js' '*.mjs' | sort))
+          if [ -n "$binary" ]; then
+            echo "::error::These source files contain control characters and are invisible to git diff and grep. Use \uXXXX escapes:"
+            echo "$binary"
+            exit 1
+          fi
+
+      - name: Build
+        run: pnpm build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+  # LINT TEMPORARILY DISABLED — ESLint is incompatible with the current TypeScript
+  # version (typescript-eslint does not yet support TS>=7). `pnpm lint` is a
+  # documented no-op; the job is kept for trivial re-enabling (restore the `lint`
+  # script, or switch to `pnpm lint:eslint`) once official support lands. typecheck
+  # still runs in the `test`/`typecheck` jobs.
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Temporarily a no-op (see the comment above and eslint.config.mjs).
+      # Re-enable: switch to `pnpm lint:eslint`.
+      - run: pnpm lint
+
+  coverage:
+    name: coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build
+      - name: Test with coverage (enforced gate)
+        run: pnpm test:coverage
+        # Enforced: thresholds in vitest.coverage.config.ts fail the job if coverage
+        # regresses. The gate scopes to unit-testable runtime code (dev CLI tooling
+        # and live-infra drivers are excluded there — see that file's header).
+
+  audit:
+    name: audit (supply chain)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Audit dependencies
+        run: pnpm audit --audit-level=high
+
+  integration:
+    name: integration (postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: basalt
+          POSTGRES_PASSWORD: basalt
+          POSTGRES_DB: basalt_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U basalt"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://basalt:basalt@localhost:5432/basalt_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      - name: Generate Prisma client
+        run: pnpm --filter pg-integration prisma:generate
+
+      - name: Push schema
+        run: pnpm --filter pg-integration db:push
+        # Prisma 7 guards `db push` against unattended/AI-driven runs; this is an
+        # ephemeral CI test database (basalt_test), so consent is pre-granted here.
+        env:
+          PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION: 'ephemeral CI test database (basalt_test) — schema push is safe'
+
+      - name: Integration tests (real PostgreSQL)
+        run: pnpm --filter pg-integration test:integration
+
+  # Prisma 8 readiness (release candidate): schema-per-tenant on @prisma/orm-postgres,
+  # the RC pinned by apps/prisma8-integration and the lockfile. The harness works in its
+  # own database (basalt_prisma8) on this server, so it never touches the Prisma 7
+  # suite's tables. Not a required check: it tracks an RC. A failure means Prisma
+  # changed something the Basalt Prisma 8 design rests on — read the app's README.
+  # .github/workflows/prisma8-rc.yml runs the same suite nightly against the latest RC.
+  prisma8:
+    name: prisma 8 rc (postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: basalt
+          POSTGRES_PASSWORD: basalt
+          POSTGRES_DB: basalt_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U basalt"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://basalt:basalt@localhost:5432/basalt_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm --filter prisma8-integration typecheck
+
+      - name: Schema per tenant on Prisma 8 (real PostgreSQL)
+        run: pnpm --filter prisma8-integration test:integration
+
+  # @basaltkit/deploy's pm2 runtime against REAL pm2: the app gets its env.file
+  # through the preload while the pm2 daemon and `pm2 save`'s dump never hold a
+  # value (start, restart --update-env, kill + resurrect). BASALT_PM2_IT=1 turns
+  # a missing pm2 into a FAILURE here, so this job can never go green by
+  # skipping. Elsewhere the suite skips. pm2 is pinned: it runs in CI only.
+  deploy-pm2:
+    name: deploy pm2 (real pm2)
+    runs-on: ubuntu-latest
+    env:
+      BASALT_PM2_IT: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install pm2
+        run: npm install -g pm2@7.1.1
+
+      - name: env.file preload and pm2 (real pm2)
+        run: pnpm --filter @basaltkit/deploy exec vitest run tests/pm2-real.test.ts tests/pm2-preload.test.ts
+
+  # `create-basalt --prisma` end to end against a real PostgreSQL server:
+  # scaffold → .env/prisma.config.ts → prisma generate → build → assertMigrated
+  # refusal → db:migrate (--create-only) → db:deploy → db:seed → node
+  # dist/src/server.js → register/login/me/refresh against the database →
+  # graceful shutdown. The suite creates and drops its own database on this
+  # server (it needs CREATEDB; the service user is a superuser).
+  # BASALT_SCAFFOLD_PG_REQUIRED=1 turns a missing URL into a FAILURE here, so
+  # this job can never go green by skipping. Elsewhere the suite skips.
+  scaffold-postgres:
+    name: scaffold e2e (create-basalt --prisma, postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: basalt
+          POSTGRES_PASSWORD: basalt
+          POSTGRES_DB: basalt_scaffold
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U basalt -d basalt_scaffold"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      BASALT_SCAFFOLD_DATABASE_URL: postgresql://basalt:basalt@localhost:5432/basalt_scaffold
+      BASALT_SCAFFOLD_PG_REQUIRED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The scaffolds resolve the workspace @basaltkit/* packages from their dist/.
+      - run: pnpm build
+
+      # vitest directly, not through turbo: no task cache can replay an earlier
+      # run (packages/create-app/turbo.json also hashes these variables for
+      # `pnpm test`, so a skipped run is never reused for a configured one).
+      - name: create-basalt --prisma against real PostgreSQL
+        run: pnpm --filter create-basalt exec vitest run tests/production.test.ts

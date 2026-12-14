@@ -1,0 +1,57 @@
+{
+  "name": "@basaltkit/teams-ui",
+  "version": "1.2.1",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "description": "A self-contained HTML page to manage @basaltkit/teams: invite/revoke invitations and list/change-role/remove members — zero dependencies, no build.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@basaltkit/core": "workspace:^",
+    "@basaltkit/http": "workspace:^"
+  },
+  "devDependencies": {
+    "@basaltkit/auth": "workspace:^",
+    "@basaltkit/fastify": "workspace:^",
+    "@basaltkit/teams": "workspace:^",
+    "@basaltkit/tenancy": "workspace:^",
+    "@basaltkit/tsconfig": "workspace:^",
+    "@types/node": "^26.6.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5",
+    "zod": "^4.6.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/basaltkit/basalt.git",
+    "directory": "packages/teams-ui"
+  },
+  "homepage": "https://github.com/basaltkit/basalt/tree/main/packages/teams-ui#readme",
+  "bugs": "https://github.com/basaltkit/basalt/issues",
+  "keywords": [
+    "basalt",
+    "typescript",
+    "saas",
+    "teams",
+    "ui"
+  ]
+}

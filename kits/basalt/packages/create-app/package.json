@@ -1,0 +1,83 @@
+{
+  "name": "create-basalt",
+  "version": "1.18.0",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "description": "Scaffold a production-shaped Basalt SaaS app (npm create basalt my-saas [--billing] [--ui] [--cli] [--install] [--git]) — then keep it current: create-basalt update | add | doctor | info",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "bin": {
+    "create-basalt": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node scripts/sync-versions.mjs && node scripts/sync-stubs.mjs && tsc -p tsconfig.build.json",
+    "sync-versions": "node scripts/sync-versions.mjs",
+    "sync-stubs": "node scripts/sync-stubs.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@basaltkit/auth": "workspace:^",
+    "@basaltkit/auth-prisma": "workspace:^",
+    "@basaltkit/cli": "workspace:^",
+    "@basaltkit/config": "workspace:^",
+    "@basaltkit/core": "workspace:^",
+    "@basaltkit/deploy": "workspace:^",
+    "@basaltkit/env": "workspace:^",
+    "@basaltkit/events": "workspace:^",
+    "@basaltkit/fastify": "workspace:^",
+    "@basaltkit/generator": "workspace:^",
+    "@basaltkit/logger": "workspace:^",
+    "@basaltkit/mcp": "workspace:^",
+    "@basaltkit/prisma": "workspace:^",
+    "@basaltkit/subscriptions": "workspace:^",
+    "@basaltkit/subscriptions-prisma": "workspace:^",
+    "@basaltkit/teams": "workspace:^",
+    "@basaltkit/teams-prisma": "workspace:^",
+    "@basaltkit/tenancy": "workspace:^",
+    "@basaltkit/tenancy-prisma": "workspace:^",
+    "@basaltkit/testing": "workspace:^",
+    "@basaltkit/tsconfig": "workspace:^",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@prisma/client-runtime-utils": "^7.10.1",
+    "@types/node": "^26.6.5",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5",
+    "zod": "^4.6.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/basaltkit/basalt.git",
+    "directory": "packages/create-app"
+  },
+  "homepage": "https://github.com/basaltkit/basalt/tree/main/packages/create-app#readme",
+  "bugs": "https://github.com/basaltkit/basalt/issues",
+  "keywords": [
+    "basalt",
+    "typescript",
+    "saas",
+    "scaffolding",
+    "create",
+    "starter",
+    "boilerplate"
+  ]
+}

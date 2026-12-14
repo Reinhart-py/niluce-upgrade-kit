@@ -1,0 +1,1364 @@
+syntax = "proto3";
+
+package tesseral.backend.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "tesseral/backend/v1/models.proto";
+
+service BackendService {
+  // Get the current project.
+  rpc GetProject(GetProjectRequest) returns (GetProjectResponse) {
+    option (google.api.http) = {get: "/v1/project"};
+  }
+
+  // List Organizations.
+  rpc ListOrganizations(ListOrganizationsRequest) returns (ListOrganizationsResponse) {
+    option (google.api.http) = {get: "/v1/organizations"};
+  }
+
+  // Get an Organization.
+  rpc GetOrganization(GetOrganizationRequest) returns (GetOrganizationResponse) {
+    option (google.api.http) = {get: "/v1/organizations/{id}"};
+  }
+
+  // Create an Organization.
+  rpc CreateOrganization(CreateOrganizationRequest) returns (CreateOrganizationResponse) {
+    option (google.api.http) = {
+      post: "/v1/organizations"
+      body: "organization"
+    };
+  }
+
+  // Update an Organization.
+  rpc UpdateOrganization(UpdateOrganizationRequest) returns (UpdateOrganizationResponse) {
+    option (google.api.http) = {
+      patch: "/v1/organizations/{id}"
+      body: "organization"
+    };
+  }
+
+  // Delete an Organization.
+  rpc DeleteOrganization(DeleteOrganizationRequest) returns (DeleteOrganizationResponse) {
+    option (google.api.http) = {delete: "/v1/organizations/{id}"};
+  }
+
+  // Get Organization Domains.
+  rpc GetOrganizationDomains(GetOrganizationDomainsRequest) returns (GetOrganizationDomainsResponse) {
+    option (google.api.http) = {get: "/v1/organizations/{organization_id}/domains"};
+  }
+
+  // Update Organization Domains.
+  rpc UpdateOrganizationDomains(UpdateOrganizationDomainsRequest) returns (UpdateOrganizationDomainsResponse) {
+    option (google.api.http) = {
+      patch: "/v1/organizations/{organization_id}/domains"
+      body: "organization_domains"
+    };
+  }
+
+  // Get Organization Google Hosted Domains.
+  rpc GetOrganizationGoogleHostedDomains(GetOrganizationGoogleHostedDomainsRequest) returns (GetOrganizationGoogleHostedDomainsResponse) {
+    option (google.api.http) = {get: "/v1/organizations/{organization_id}/google-hosted-domains"};
+  }
+
+  // Update Organization Google Hosted Domains.
+  rpc UpdateOrganizationGoogleHostedDomains(UpdateOrganizationGoogleHostedDomainsRequest) returns (UpdateOrganizationGoogleHostedDomainsResponse) {
+    option (google.api.http) = {
+      patch: "/v1/organizations/{organization_id}/google-hosted-domains"
+      body: "organization_google_hosted_domains"
+    };
+  }
+
+  // Get Organization Microsoft Tenant IDs.
+  rpc GetOrganizationMicrosoftTenantIDs(GetOrganizationMicrosoftTenantIDsRequest) returns (GetOrganizationMicrosoftTenantIDsResponse) {
+    option (google.api.http) = {get: "/v1/organizations/{organization_id}/microsoft-tenant-ids"};
+  }
+
+  // Update Organization Microsoft Tenant IDs.
+  rpc UpdateOrganizationMicrosoftTenantIDs(UpdateOrganizationMicrosoftTenantIDsRequest) returns (UpdateOrganizationMicrosoftTenantIDsResponse) {
+    option (google.api.http) = {
+      patch: "/v1/organizations/{organization_id}/microsoft-tenant-ids"
+      body: "organization_microsoft_tenant_ids"
+    };
+  }
+
+  // List SAML Connections.
+  rpc ListSAMLConnections(ListSAMLConnectionsRequest) returns (ListSAMLConnectionsResponse) {
+    option (google.api.http) = {get: "/v1/saml-connections"};
+  }
+
+  // Get a SAML Connection.
+  rpc GetSAMLConnection(GetSAMLConnectionRequest) returns (GetSAMLConnectionResponse) {
+    option (google.api.http) = {get: "/v1/saml-connections/{id}"};
+  }
+
+  // Create a SAML Connection.
+  rpc CreateSAMLConnection(CreateSAMLConnectionRequest) returns (CreateSAMLConnectionResponse) {
+    option (google.api.http) = {
+      post: "/v1/saml-connections"
+      body: "saml_connection"
+    };
+  }
+
+  // Update a SAML Connection.
+  rpc UpdateSAMLConnection(UpdateSAMLConnectionRequest) returns (UpdateSAMLConnectionResponse) {
+    option (google.api.http) = {
+      patch: "/v1/saml-connections/{id}"
+      body: "saml_connection"
+    };
+  }
+
+  // Delete a SAML Connection.
+  rpc DeleteSAMLConnection(DeleteSAMLConnectionRequest) returns (DeleteSAMLConnectionResponse) {
+    option (google.api.http) = {delete: "/v1/saml-connections/{id}"};
+  }
+
+  // List OIDC Connections.
+  rpc ListOIDCConnections(ListOIDCConnectionsRequest) returns (ListOIDCConnectionsResponse) {
+    option (google.api.http) = {get: "/v1/oidc-connections"};
+  }
+
+  // Get an OIDC Connection.
+  rpc GetOIDCConnection(GetOIDCConnectionRequest) returns (GetOIDCConnectionResponse) {
+    option (google.api.http) = {get: "/v1/oidc-connections/{id}"};
+  }
+
+  // Create an OIDC Connection.
+  rpc CreateOIDCConnection(CreateOIDCConnectionRequest) returns (CreateOIDCConnectionResponse) {
+    option (google.api.http) = {
+      post: "/v1/oidc-connections"
+      body: "oidc_connection"
+    };
+  }
+
+  // Update an OIDC Connection.
+  rpc UpdateOIDCConnection(UpdateOIDCConnectionRequest) returns (UpdateOIDCConnectionResponse) {
+    option (google.api.http) = {
+      patch: "/v1/oidc-connections/{id}"
+      body: "oidc_connection"
+    };
+  }
+
+  // Delete an OIDC Connection.
+  rpc DeleteOIDCConnection(DeleteOIDCConnectionRequest) returns (DeleteOIDCConnectionResponse) {
+    option (google.api.http) = {delete: "/v1/oidc-connections/{id}"};
+  }
+
+  // List SCIM API Keys.
+  rpc ListSCIMAPIKeys(ListSCIMAPIKeysRequest) returns (ListSCIMAPIKeysResponse) {
+    option (google.api.http) = {get: "/v1/scim-api-keys"};
+  }
+
+  // Get a SCIM API Key.
+  rpc GetSCIMAPIKey(GetSCIMAPIKeyRequest) returns (GetSCIMAPIKeyResponse) {
+    option (google.api.http) = {get: "/v1/scim-api-keys/{id}"};
+  }
+
+  // Create a SCIM API Key.
+  rpc CreateSCIMAPIKey(CreateSCIMAPIKeyRequest) returns (CreateSCIMAPIKeyResponse) {
+    option (google.api.http) = {
+      post: "/v1/scim-api-keys"
+      body: "scim_api_key"
+    };
+  }
+
+  // Update a SCIM API Key.
+  rpc UpdateSCIMAPIKey(UpdateSCIMAPIKeyRequest) returns (UpdateSCIMAPIKeyResponse) {
+    option (google.api.http) = {
+      patch: "/v1/scim-api-keys/{id}"
+      body: "scim_api_key"
+    };
+  }
+
+  // Delete a SCIM API Key.
+  rpc DeleteSCIMAPIKey(DeleteSCIMAPIKeyRequest) returns (DeleteSCIMAPIKeyResponse) {
+    option (google.api.http) = {delete: "/v1/scim-api-keys/{id}"};
+  }
+
+  // Revoke a SCIM API Key.
+  rpc RevokeSCIMAPIKey(RevokeSCIMAPIKeyRequest) returns (RevokeSCIMAPIKeyResponse) {
+    option (google.api.http) = {post: "/v1/scim-api-keys/{id}/revoke"};
+  }
+
+  // List Users.
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse) {
+    option (google.api.http) = {get: "/v1/users"};
+  }
+
+  // Get a User.
+  rpc GetUser(GetUserRequest) returns (GetUserResponse) {
+    option (google.api.http) = {get: "/v1/users/{id}"};
+  }
+
+  // Create a User.
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse) {
+    option (google.api.http) = {
+      post: "/v1/users"
+      body: "user"
+    };
+  }
+
+  // Update a User.
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse) {
+    option (google.api.http) = {
+      patch: "/v1/users/{id}"
+      body: "user"
+    };
+  }
+
+  // Delete a User.
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse) {
+    option (google.api.http) = {delete: "/v1/users/{id}"};
+  }
+
+  // List Passkeys.
+  rpc ListPasskeys(ListPasskeysRequest) returns (ListPasskeysResponse) {
+    option (google.api.http) = {get: "/v1/passkeys"};
+  }
+
+  // Get a Passkey.
+  rpc GetPasskey(GetPasskeyRequest) returns (GetPasskeyResponse) {
+    option (google.api.http) = {get: "/v1/passkeys/{id}"};
+  }
+
+  // Update a Passkey.
+  rpc UpdatePasskey(UpdatePasskeyRequest) returns (UpdatePasskeyResponse) {
+    option (google.api.http) = {
+      patch: "/v1/passkeys/{id}"
+      body: "passkey"
+    };
+  }
+
+  // Delete a Passkey.
+  rpc DeletePasskey(DeletePasskeyRequest) returns (DeletePasskeyResponse) {
+    option (google.api.http) = {delete: "/v1/passkeys/{id}"};
+  }
+
+  // List Sessions.
+  rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse) {
+    option (google.api.http) = {get: "/v1/sessions"};
+  }
+
+  // Get a Session.
+  rpc GetSession(GetSessionRequest) returns (GetSessionResponse) {
+    option (google.api.http) = {get: "/v1/sessions/{id}"};
+  }
+
+  // List User Invites.
+  rpc ListUserInvites(ListUserInvitesRequest) returns (ListUserInvitesResponse) {
+    option (google.api.http) = {get: "/v1/user-invites"};
+  }
+
+  // Get a User Invite.
+  rpc GetUserInvite(GetUserInviteRequest) returns (GetUserInviteResponse) {
+    option (google.api.http) = {get: "/v1/user-invites/{id}"};
+  }
+
+  // Create a User Invite.
+  rpc CreateUserInvite(CreateUserInviteRequest) returns (CreateUserInviteResponse) {
+    option (google.api.http) = {
+      post: "/v1/user-invites"
+      body: "user_invite"
+    };
+  }
+
+  // Delete a User Invite.
+  rpc DeleteUserInvite(DeleteUserInviteRequest) returns (DeleteUserInviteResponse) {
+    option (google.api.http) = {delete: "/v1/user-invites/{id}"};
+  }
+
+  rpc GetRBACPolicy(GetRBACPolicyRequest) returns (GetRBACPolicyResponse);
+  rpc UpdateRBACPolicy(UpdateRBACPolicyRequest) returns (UpdateRBACPolicyResponse);
+
+  // List Roles.
+  rpc ListRoles(ListRolesRequest) returns (ListRolesResponse) {
+    option (google.api.http) = {get: "/v1/roles"};
+  }
+
+  // Get a Role.
+  rpc GetRole(GetRoleRequest) returns (GetRoleResponse) {
+    option (google.api.http) = {get: "/v1/roles/{id}"};
+  }
+
+  // Create a Role.
+  rpc CreateRole(CreateRoleRequest) returns (CreateRoleResponse) {
+    option (google.api.http) = {
+      post: "/v1/roles"
+      body: "role"
+    };
+  }
+
+  // Update a Role.
+  rpc UpdateRole(UpdateRoleRequest) returns (UpdateRoleResponse) {
+    option (google.api.http) = {
+      patch: "/v1/roles/{id}"
+      body: "role"
+    };
+  }
+
+  // Delete a Role.
+  rpc DeleteRole(DeleteRoleRequest) returns (DeleteRoleResponse) {
+    option (google.api.http) = {delete: "/v1/roles/{id}"};
+  }
+
+  // List User Role Assignments.
+  rpc ListUserRoleAssignments(ListUserRoleAssignmentsRequest) returns (ListUserRoleAssignmentsResponse) {
+    option (google.api.http) = {get: "/v1/user-role-assignments"};
+  }
+
+  // Get a User Role Assignment.
+  rpc GetUserRoleAssignment(GetUserRoleAssignmentRequest) returns (GetUserRoleAssignmentResponse) {
+    option (google.api.http) = {get: "/v1/user-role-assignments/{id}"};
+  }
+
+  // Create a User Role Assignment.
+  rpc CreateUserRoleAssignment(CreateUserRoleAssignmentRequest) returns (CreateUserRoleAssignmentResponse) {
+    option (google.api.http) = {
+      post: "/v1/user-role-assignments"
+      body: "user_role_assignment"
+    };
+  }
+
+  // Delete a User Role Assignment.
+  rpc DeleteUserRoleAssignment(DeleteUserRoleAssignmentRequest) returns (DeleteUserRoleAssignmentResponse) {
+    option (google.api.http) = {delete: "/v1/user-role-assignments/{id}"};
+  }
+
+  // Create an API Key for an Organization.
+  rpc CreateAPIKey(CreateAPIKeyRequest) returns (CreateAPIKeyResponse) {
+    option (google.api.http) = {
+      post: "/v1/api-keys"
+      body: "*"
+    };
+  }
+
+  // Delete an API Key.
+  rpc DeleteAPIKey(DeleteAPIKeyRequest) returns (DeleteAPIKeyResponse) {
+    option (google.api.http) = {delete: "/v1/api-keys/{id}"};
+  }
+
+  // Get an API Key.
+  rpc GetAPIKey(GetAPIKeyRequest) returns (GetAPIKeyResponse) {
+    option (google.api.http) = {get: "/v1/api-keys/{id}"};
+  }
+
+  // List API Keys.
+  rpc ListAPIKeys(ListAPIKeysRequest) returns (ListAPIKeysResponse) {
+    option (google.api.http) = {get: "/v1/api-keys"};
+  }
+
+  // Revoke an API Key.
+  rpc RevokeAPIKey(RevokeAPIKeyRequest) returns (RevokeAPIKeyResponse) {
+    option (google.api.http) = {post: "/v1/api-keys/{id}/revoke"};
+  }
+
+  // Update an API Key.
+  rpc UpdateAPIKey(UpdateAPIKeyRequest) returns (UpdateAPIKeyResponse) {
+    option (google.api.http) = {
+      patch: "/v1/api-keys/{id}"
+      body: "*"
+    };
+  }
+
+  rpc CreateAPIKeyRoleAssignment(CreateAPIKeyRoleAssignmentRequest) returns (CreateAPIKeyRoleAssignmentResponse) {
+    option (google.api.http) = {
+      post: "/v1/api-key-role-assignments"
+      body: "*"
+    };
+  }
+
+  rpc DeleteAPIKeyRoleAssignment(DeleteAPIKeyRoleAssignmentRequest) returns (DeleteAPIKeyRoleAssignmentResponse) {
+    option (google.api.http) = {delete: "/v1/api-key-role-assignments/{id}"};
+  }
+
+  rpc ListAPIKeyRoleAssignments(ListAPIKeyRoleAssignmentsRequest) returns (ListAPIKeyRoleAssignmentsResponse) {
+    option (google.api.http) = {get: "/v1/api-key-role-assignments"};
+  }
+
+  rpc AuthenticateAPIKey(AuthenticateAPIKeyRequest) returns (AuthenticateAPIKeyResponse) {
+    option (google.api.http) = {
+      post: "/v1/api-keys/authenticate"
+      body: "*"
+    };
+  }
+
+  rpc CreateAuditLogEvent(CreateAuditLogEventRequest) returns (CreateAuditLogEventResponse) {
+    option (google.api.http) = {
+      post: "/v1/audit-log-events"
+      body: "audit_log_event"
+    };
+  }
+
+  rpc DisableOrganizationLogins(DisableOrganizationLoginsRequest) returns (DisableOrganizationLoginsResponse) {}
+  rpc DisableProjectLogins(DisableProjectLoginsRequest) returns (DisableProjectLoginsResponse) {}
+  rpc EnableOrganizationLogins(EnableOrganizationLoginsRequest) returns (EnableOrganizationLoginsResponse) {}
+  rpc EnableProjectLogins(EnableProjectLoginsRequest) returns (EnableProjectLoginsResponse) {}
+
+  rpc UpdateProject(UpdateProjectRequest) returns (UpdateProjectResponse);
+
+  rpc GetVaultDomainSettings(GetVaultDomainSettingsRequest) returns (GetVaultDomainSettingsResponse);
+  rpc UpdateVaultDomainSettings(UpdateVaultDomainSettingsRequest) returns (UpdateVaultDomainSettingsResponse);
+  rpc EnableCustomVaultDomain(EnableCustomVaultDomainRequest) returns (EnableCustomVaultDomainResponse);
+  rpc EnableEmailSendFromDomain(EnableEmailSendFromDomainRequest) returns (EnableEmailSendFromDomainResponse);
+
+  rpc GetProjectUISettings(GetProjectUISettingsRequest) returns (GetProjectUISettingsResponse) {}
+  rpc UpdateProjectUISettings(UpdateProjectUISettingsRequest) returns (UpdateProjectUISettingsResponse) {}
+
+  rpc ListBackendAPIKeys(ListBackendAPIKeysRequest) returns (ListBackendAPIKeysResponse);
+  rpc GetBackendAPIKey(GetBackendAPIKeyRequest) returns (GetBackendAPIKeyResponse);
+  rpc CreateBackendAPIKey(CreateBackendAPIKeyRequest) returns (CreateBackendAPIKeyResponse);
+  rpc UpdateBackendAPIKey(UpdateBackendAPIKeyRequest) returns (UpdateBackendAPIKeyResponse);
+  rpc DeleteBackendAPIKey(DeleteBackendAPIKeyRequest) returns (DeleteBackendAPIKeyResponse);
+  rpc RevokeBackendAPIKey(RevokeBackendAPIKeyRequest) returns (RevokeBackendAPIKeyResponse);
+
+  rpc ListPublishableKeys(ListPublishableKeysRequest) returns (ListPublishableKeysResponse);
+  rpc GetPublishableKey(GetPublishableKeyRequest) returns (GetPublishableKeyResponse);
+  rpc CreatePublishableKey(CreatePublishableKeyRequest) returns (CreatePublishableKeyResponse);
+  rpc UpdatePublishableKey(UpdatePublishableKeyRequest) returns (UpdatePublishableKeyResponse);
+  rpc DeletePublishableKey(DeletePublishableKeyRequest) returns (DeletePublishableKeyResponse);
+
+  rpc CreateUserImpersonationToken(CreateUserImpersonationTokenRequest) returns (CreateUserImpersonationTokenResponse);
+
+  rpc GetProjectEntitlements(GetProjectEntitlementsRequest) returns (GetProjectEntitlementsResponse);
+  rpc CreateStripeCheckoutLink(CreateStripeCheckoutLinkRequest) returns (CreateStripeCheckoutLinkResponse);
+
+  rpc GetProjectWebhookManagementURL(GetProjectWebhookManagementURLRequest) returns (GetProjectWebhookManagementURLResponse);
+
+  rpc ConsoleListAuditLogEvents(ConsoleListAuditLogEventsRequest) returns (ConsoleListAuditLogEventsResponse);
+  rpc ConsoleListAuditLogEventNames(ConsoleListAuditLogEventNamesRequest) returns (ConsoleListAuditLogEventNamesResponse);
+
+  rpc GetProjectOnboardingProgress(GetProjectOnboardingProgressRequest) returns (GetProjectOnboardingProgressResponse);
+  rpc UpdateProjectOnboardingProgress(UpdateProjectOnboardingProgressRequest) returns (UpdateProjectOnboardingProgressResponse);
+
+  rpc ConsoleCreateProject(ConsoleCreateProjectRequest) returns (ConsoleCreateProjectResponse);
+
+  rpc ConsoleGetConfiguration(ConsoleGetConfigurationRequest) returns (ConsoleGetConfigurationResponse);
+}
+
+message GetProjectRequest {}
+
+message GetProjectResponse {
+  // The requested Project.
+  Project project = 1;
+}
+
+message UpdateProjectRequest {
+  // An updated Project.
+  //
+  // Only non-null fields will be updated.
+  Project project = 1;
+}
+
+message UpdateProjectResponse {
+  // The updated Project.
+  Project project = 1;
+}
+
+message ListOrganizationsRequest {
+  // A pagination token. Leave empty to get the first page of results.
+  string page_token = 1;
+}
+
+message ListOrganizationsResponse {
+  // A list of Organizations.
+  repeated Organization organizations = 1;
+
+  // The pagination token for the next page of results. Empty if there is no
+  // next page.
+  string next_page_token = 2;
+}
+
+message GetOrganizationRequest {
+  // The Organization ID.
+  string id = 1;
+}
+
+message GetOrganizationResponse {
+  // The requested Organization.
+  Organization organization = 1;
+}
+
+message CreateOrganizationRequest {
+  Organization organization = 1;
+}
+
+message CreateOrganizationResponse {
+  // The Organization to create.
+  Organization organization = 1;
+}
+
+message UpdateOrganizationRequest {
+  // The Organization ID.
+  string id = 1;
+
+  // An updated Organization.
+  //
+  // Only non-null fields will be updated.
+  Organization organization = 2;
+}
+
+message UpdateOrganizationResponse {
+  // The updated Organization.
+  Organization organization = 1;
+}
+
+message DeleteOrganizationRequest {
+  // The Organization ID.
+  string id = 1;
+}
+
+message DeleteOrganizationResponse {}
+
+message GetOrganizationDomainsRequest {
+  // The Organization ID.
+  string organization_id = 1;
+}
+
+message GetOrganizationDomainsResponse {
+  // The requested Organization Domains.
+  OrganizationDomains organization_domains = 1;
+}
+
+message UpdateOrganizationDomainsRequest {
+  // The Organization ID.
+  string organization_id = 1;
+
+  // The updated Organization Domains.
+  OrganizationDomains organization_domains = 2;
+}
+
+message UpdateOrganizationDomainsResponse {
+  // The updated Organization Domains.
+  OrganizationDomains organization_domains = 1;
+}
+
+message GetOrganizationGoogleHostedDomainsRequest {
+  // The ID of the Organization.
+  string organization_id = 1;
+}
+
+message GetOrganizationGoogleHostedDomainsResponse {
+  // The Organization's Google Hosted Domains.
+  OrganizationGoogleHostedDomains organization_google_hosted_domains = 1;
+}
+
+message UpdateOrganizationGoogleHostedDomainsRequest {
+  // The ID of the Organization.
+  string organization_id = 1;
+
+  // The updated Google Hosted Domains for the Organization.
+  OrganizationGoogleHostedDomains organization_google_hosted_domains = 2;
+}
+
+message UpdateOrganizationGoogleHostedDomainsResponse {
+  // The updated Google Hosted Domains for the Organization.
+  OrganizationGoogleHostedDomains organization_google_hosted_domains = 1;
+}
+
+message GetOrganizationMicrosoftTenantIDsRequest {
+  // The ID of the Organization.
+  string organization_id = 1;
+}
+
+message GetOrganizationMicrosoftTenantIDsResponse {
+  // The Organization's Microsoft Tenant IDs.
+  OrganizationMicrosoftTenantIDs organization_microsoft_tenant_ids = 1;
+}
+
+message UpdateOrganizationMicrosoftTenantIDsRequest {
+  // The ID of the Organization.
+  string organization_id = 1;
+
+  // The updated Microsoft Tenant IDs for the Organization.
+  OrganizationMicrosoftTenantIDs organization_microsoft_tenant_ids = 2;
+}
+
+message UpdateOrganizationMicrosoftTenantIDsResponse {
+  // The updated Microsoft Tenant IDs for the Organization.
+  OrganizationMicrosoftTenantIDs organization_microsoft_tenant_ids = 1;
+}
+
+message ListSAMLConnectionsRequest {
+  // The Organization ID.
+  string organization_id = 1;
+
+  // A pagination token. Leave empty to get the first page of results.
+  string page_token = 2;
+}
+
+message ListSAMLConnectionsResponse {
+  // A list of SAML Connections.
+  repeated SAMLConnection saml_connections = 1;
+
+  // The pagination token for the next page of results. Empty if there is no
+  // next page.
+  string next_page_token = 2;
+}
+
+message GetSAMLConnectionRequest {
+  // The SAML Connection ID.
+  string id = 1;
+}
+
+message GetSAMLConnectionResponse {
+  // The requested SAML Connection.
+  SAMLConnection saml_connection = 1;
+}
+
+message CreateSAMLConnectionRequest {
+  // The SAML Connection to create.
+  SAMLConnection saml_connection = 1;
+}
+
+message CreateSAMLConnectionResponse {
+  // The created SAML Connection.
+  SAMLConnection saml_connection = 1;
+}
+
+message UpdateSAMLConnectionRequest {
+  // The SAML Connection ID.
+  string id = 1;
+
+  // The updated SAML Connection.
+  SAMLConnection saml_connection = 2;
+}
+
+message UpdateSAMLConnectionResponse {
+  // The updated SAML Connection.
+  SAMLConnection saml_connection = 1;
+}
+
+message DeleteSAMLConnectionRequest {
+  // The SAML Connection ID.
+  string id = 1;
+}
+
+message DeleteSAMLConnectionResponse {}
+
+message ListOIDCConnectionsRequest {
+  // The Organization ID.
+  string organization_id = 1;
+
+  // A pagination token. Leave empty to get the first page of results.
+  string page_token = 2;
+}
+
+message ListOIDCConnectionsResponse {
+  // A list of OIDC Connections.
+  repeated OIDCConnection oidc_connections = 1;
+
+  // The pagination token for the next page of results. Empty if there is no
+  // next page.
+  string next_page_token = 2;
+}
+
+message GetOIDCConnectionRequest {
+  // The OIDC Connection ID.
+  string id = 1;
+}
+
+message GetOIDCConnectionResponse {
+  // The requested OIDC Connection.
+  OIDCConnection oidc_connection = 1;
+}
+
+message CreateOIDCConnectionRequest {
+  // The OIDC Connection to create.
+  OIDCConnection oidc_connection = 1;
+}
+
+message CreateOIDCConnectionResponse {
+  // The created OIDC Connection.
+  OIDCConnection oidc_connection = 1;
+}
+
+message UpdateOIDCConnectionRequest {
+  // The OIDC Connection ID.
+  string id = 1;
+
+  // The updated OIDC Connection.
+  OIDCConnection oidc_connection = 2;
+}
+
+message UpdateOIDCConnectionResponse {
+  // The updated OIDC Connection.
+  OIDCConnection oidc_connection = 1;
+}
+
+message DeleteOIDCConnectionRequest {
+  // The OIDC Connection ID.
+  string id = 1;
+}
+
+message DeleteOIDCConnectionResponse {}
+
+message ListSCIMAPIKeysRequest {
+  // The ID of the Organization.
+  string organization_id = 1;
+
+  // A pagination token. Leave empty to get the first page of results.
+  string page_token = 2;
+}
+
+message ListSCIMAPIKeysResponse {
+  // A list of SCIM API Keys.
+  repeated SCIMAPIKey scim_api_keys = 1;
+
+  // The pagination token for the next page of results. Empty if there is no
+  // next page.
+  string next_page_token = 2;
+}
+
+message GetSCIMAPIKeyRequest {
+  // The SCIM API Key ID.
+  string id = 1;
+}
+
+message GetSCIMAPIKeyResponse {
+  // The requested SCIM API Key.
+  SCIMAPIKey scim_api_key = 1;
+}
+
+message CreateSCIMAPIKeyRequest {
+  // The SCIM API Key to create.
+  SCIMAPIKey scim_api_key = 1;
+}
+
+message CreateSCIMAPIKeyResponse {
+  // The created SCIM API Key.
+  SCIMAPIKey scim_api_key = 1;
+}
+
+message UpdateSCIMAPIKeyRequest {
+  // The SCIM API Key ID.
+  string id = 1;
+
+  // The updated SCIM API Key.
+  SCIMAPIKey scim_api_key = 2;
+}
+
+message UpdateSCIMAPIKeyResponse {
+  // The updated SCIM API Key.
+  SCIMAPIKey scim_api_key = 1;
+}
+
+message DeleteSCIMAPIKeyRequest {
+  // The SCIM API Key ID.
+  string id = 1;
+}
+
+message DeleteSCIMAPIKeyResponse {}
+
+message RevokeSCIMAPIKeyRequest {
+  // The SCIM API Key ID.
+  string id = 1;
+}
+
+message RevokeSCIMAPIKeyResponse {
+  // The revoked SCIM API Key.
+  SCIMAPIKey scim_api_key = 1;
+}
+
+message ListUsersRequest {
+  // The Organization ID.
+  string organization_id = 1;
+
+  // A pagination token. Leave empty to get the first page of results.
+  string page_token = 2;
+}
+
+message ListUsersResponse {
+  // A list of Users.
+  repeated User users = 1;
+
+  // The pagination token for the next page of results. Empty if there is no next page.
+  string next_page_token = 2;
+}
+
+message GetUserRequest {
+  // The User ID.
+  string id = 1;
+}
+
+message GetUserResponse {
+  // The requested User.
+  User user = 1;
+}
+
+message CreateUserRequest {
+  // The User to create.
+  User user = 1;
+}
+
+message CreateUserResponse {
+  // The created User.
+  User user = 1;
+}
+
+message UpdateUserRequest {
+  // The User ID.
+  string id = 1;
+
+  // The updated User.
+  User user = 2;
+}
+
+message UpdateUserResponse {
+  // The updated User.
+  User user = 1;
+}
+
+message DeleteUserRequest {
+  // The User ID.
+  string id = 1;
+}
+
+message DeleteUserResponse {}
+
+message ListPasskeysRequest {
+  // The ID of the User.
+  string user_id = 1;
+
+  // A pagination token. Leave empty to get the first page of results.
+  string page_token = 2;
+}
+
+message ListPasskeysResponse {
+  // A list of Passkeys.
+  repeated Passkey passkeys = 1;
+
+  // The pagination token for the next page of results. Empty if there is no next page.
+  string next_page_token = 2;
+}
+
+message GetPasskeyRequest {
+  // The Passkey ID.
+  string id = 1;
+}
+
+message GetPasskeyResponse {
+  // The requested Passkey.
+  Passkey passkey = 1;
+}
+
+message UpdatePasskeyRequest {
+  // The Passkey ID.
+  string id = 1;
+
+  // The updated Passkey.
+  Passkey passkey = 2;
+}
+
+message UpdatePasskeyResponse {
+  // The updated Passkey.
+  Passkey passkey = 1;
+}
+
+message DeletePasskeyRequest {
+  // The Passkey ID.
+  string id = 1;
+}
+
+message DeletePasskeyResponse {}
+
+message ListSessionsRequest {
+  // The User ID.
+  string user_id = 1;
+
+  // A pagination token. Leave empty to get the first page of results.
+  string page_token = 2;
+}
+
+message ListSessionsResponse {
+  // A list of Sessions.
+  repeated Session sessions = 1;
+
+  // The pagination token for the next page of results. Empty if there is no next page.
+  string next_page_token = 2;
+}
+
+message GetSessionRequest {
+  // The Session ID.
+  string id = 1;
+}
+
+message GetSessionResponse {
+  // The requested Session.
+  Session session = 1;
+}
+
+message ListUserInvitesRequest {
+  // The Organization ID.
+  string organization_id = 1;
+
+  // A pagination token. Leave empty to get the first page of results.
+  string page_token = 2;
+}
+
+message ListUserInvitesResponse {
+  // A list of User Invites.
+  repeated UserInvite user_invites = 1;
+
+  // The pagination token for the next page of results. Empty if there is no next page.
+  string next_page_token = 2;
+}
+
+message GetUserInviteRequest {
+  // The User Invite ID.
+  string id = 1;
+}
+
+message GetUserInviteResponse {
+  // The requested User Invite.
+  UserInvite user_invite = 1;
+}
+
+message CreateUserInviteRequest {
+  // The User Invite to create.
+  UserInvite user_invite = 1;
+
+  // Whether to send an email automatically as part of the invite.
+  bool send_email = 2;
+}
+
+message CreateUserInviteResponse {
+  // The created User Invite.
+  UserInvite user_invite = 1;
+}
+
+message DeleteUserInviteRequest {
+  // The User Invite ID.
+  string id = 1;
+}
+
+message DeleteUserInviteResponse {}
+
+message ListBackendAPIKeysRequest {
+  string page_token = 1;
+}
+
+message ListBackendAPIKeysResponse {
+  repeated BackendAPIKey backend_api_keys = 1;
+  string next_page_token = 2;
+}
+
+message GetBackendAPIKeyRequest {
+  string id = 1;
+}
+
+message GetBackendAPIKeyResponse {
+  BackendAPIKey backend_api_key = 1;
+}
+
+message CreateBackendAPIKeyRequest {
+  BackendAPIKey backend_api_key = 1;
+}
+
+message CreateBackendAPIKeyResponse {
+  BackendAPIKey backend_api_key = 1;
+}
+
+message UpdateBackendAPIKeyRequest {
+  string id = 1;
+  BackendAPIKey backend_api_key = 2;
+}
+
+message UpdateBackendAPIKeyResponse {
+  BackendAPIKey backend_api_key = 1;
+}
+
+message DeleteBackendAPIKeyRequest {
+  string id = 1;
+}
+
+message DeleteBackendAPIKeyResponse {}
+
+message RevokeBackendAPIKeyRequest {
+  string id = 1;
+}
+
+message RevokeBackendAPIKeyResponse {
+  BackendAPIKey backend_api_key = 1;
+}
+
+message GetVaultDomainSettingsRequest {}
+
+message GetVaultDomainSettingsResponse {
+  VaultDomainSettings vault_domain_settings = 1;
+}
+
+message UpdateVaultDomainSettingsRequest {
+  VaultDomainSettings vault_domain_settings = 1;
+}
+
+message UpdateVaultDomainSettingsResponse {
+  VaultDomainSettings vault_domain_settings = 1;
+}
+
+message EnableCustomVaultDomainRequest {}
+
+message EnableCustomVaultDomainResponse {}
+
+message EnableEmailSendFromDomainRequest {}
+
+message EnableEmailSendFromDomainResponse {}
+
+message ListPublishableKeysRequest {
+  string page_token = 1;
+}
+
+message ListPublishableKeysResponse {
+  repeated PublishableKey publishable_keys = 1;
+  string next_page_token = 2;
+}
+
+message GetPublishableKeyRequest {
+  string id = 1;
+}
+
+message GetPublishableKeyResponse {
+  PublishableKey publishable_key = 1;
+}
+
+message CreatePublishableKeyRequest {
+  PublishableKey publishable_key = 1;
+}
+
+message CreatePublishableKeyResponse {
+  PublishableKey publishable_key = 1;
+}
+
+message UpdatePublishableKeyRequest {
+  string id = 1;
+  PublishableKey publishable_key = 2;
+}
+
+message UpdatePublishableKeyResponse {
+  PublishableKey publishable_key = 1;
+}
+
+message DeletePublishableKeyRequest {
+  string id = 1;
+}
+
+message DeletePublishableKeyResponse {}
+
+message GetProjectUISettingsRequest {}
+
+message GetProjectUISettingsResponse {
+  ProjectUISettings project_ui_settings = 1;
+}
+
+message UpdateProjectUISettingsRequest {
+  string log_in_layout = 1;
+  optional string primary_color = 2;
+  optional bool detect_dark_mode_enabled = 3;
+  optional string dark_mode_primary_color = 4;
+  optional bool auto_create_organizations = 5;
+  optional bool self_serve_create_organizations = 6;
+  optional bool self_serve_create_users = 7;
+}
+
+message UpdateProjectUISettingsResponse {
+  string id = 1;
+  string project_id = 2;
+  google.protobuf.Timestamp create_time = 3;
+  google.protobuf.Timestamp update_time = 4;
+  string dark_mode_logo_presigned_upload_url = 5;
+  string favicon_presigned_upload_url = 6;
+  string logo_presigned_upload_url = 7;
+  string dark_mode_primary_color = 8;
+  bool detect_dark_mode_enabled = 9;
+  string primary_color = 10;
+  string log_in_layout = 11;
+  bool auto_create_organizations = 12;
+}
+
+message DisableOrganizationLoginsRequest {
+  string organization_id = 1;
+}
+
+message DisableOrganizationLoginsResponse {}
+
+message DisableProjectLoginsRequest {
+  string project_id = 1;
+}
+
+message DisableProjectLoginsResponse {}
+
+message EnableOrganizationLoginsRequest {
+  string organization_id = 1;
+}
+
+message EnableOrganizationLoginsResponse {}
+
+message EnableProjectLoginsRequest {
+  string project_id = 1;
+}
+
+message EnableProjectLoginsResponse {}
+
+message ImageUploadRequest {
+  bytes data = 1;
+  string mime_type = 2;
+}
+
+message CreateUserImpersonationTokenRequest {
+  UserImpersonationToken user_impersonation_token = 1;
+}
+
+message CreateUserImpersonationTokenResponse {
+  UserImpersonationToken user_impersonation_token = 1;
+}
+
+message GetProjectEntitlementsRequest {}
+
+message GetProjectEntitlementsResponse {
+  bool entitled_custom_vault_domains = 1;
+  bool entitled_backend_api_keys = 2;
+}
+
+message CreateStripeCheckoutLinkRequest {}
+
+message CreateStripeCheckoutLinkResponse {
+  string url = 1;
+}
+
+message GetRBACPolicyRequest {}
+
+message GetRBACPolicyResponse {
+  RBACPolicy rbac_policy = 1;
+}
+
+message UpdateRBACPolicyRequest {
+  RBACPolicy rbac_policy = 1;
+}
+
+message UpdateRBACPolicyResponse {
+  RBACPolicy rbac_policy = 1;
+}
+
+message ListRolesRequest {
+  string organization_id = 1;
+  string page_token = 2;
+}
+message ListRolesResponse {
+  repeated Role roles = 1;
+  string next_page_token = 2;
+}
+message GetRoleRequest {
+  string id = 1;
+}
+message GetRoleResponse {
+  Role role = 1;
+}
+message CreateRoleRequest {
+  Role role = 1;
+}
+message CreateRoleResponse {
+  Role role = 1;
+}
+message UpdateRoleRequest {
+  string id = 1;
+  Role role = 2;
+}
+message UpdateRoleResponse {
+  Role role = 1;
+}
+message DeleteRoleRequest {
+  string id = 1;
+}
+message DeleteRoleResponse {}
+
+message ListUserRoleAssignmentsRequest {
+  string user_id = 1;
+  string role_id = 2;
+  string page_token = 3;
+}
+
+message ListUserRoleAssignmentsResponse {
+  repeated UserRoleAssignment user_role_assignments = 1;
+  string next_page_token = 2;
+}
+
+message GetUserRoleAssignmentRequest {
+  string id = 1;
+}
+
+message GetUserRoleAssignmentResponse {
+  UserRoleAssignment user_role_assignment = 1;
+}
+
+message CreateUserRoleAssignmentRequest {
+  UserRoleAssignment user_role_assignment = 1;
+}
+
+message CreateUserRoleAssignmentResponse {
+  UserRoleAssignment user_role_assignment = 1;
+}
+
+message DeleteUserRoleAssignmentRequest {
+  string id = 1;
+}
+
+message DeleteUserRoleAssignmentResponse {}
+
+message GetProjectWebhookManagementURLRequest {}
+
+message GetProjectWebhookManagementURLResponse {
+  string url = 1;
+}
+
+message CreateAPIKeyRequest {
+  APIKey api_key = 1;
+}
+
+message CreateAPIKeyResponse {
+  APIKey api_key = 1;
+}
+
+message DeleteAPIKeyRequest {
+  string id = 1;
+}
+
+message DeleteAPIKeyResponse {}
+
+message GetAPIKeyRequest {
+  string id = 1;
+}
+
+message GetAPIKeyResponse {
+  APIKey api_key = 1;
+}
+
+message ListAPIKeysRequest {
+  string organization_id = 1;
+  string page_token = 2;
+}
+
+message ListAPIKeysResponse {
+  repeated APIKey api_keys = 1;
+  string next_page_token = 2;
+}
+
+message RevokeAPIKeyRequest {
+  string id = 1;
+}
+
+message RevokeAPIKeyResponse {}
+
+message UpdateAPIKeyRequest {
+  string id = 1;
+  APIKey api_key = 2;
+}
+
+message UpdateAPIKeyResponse {
+  APIKey api_key = 1;
+}
+
+message CreateAPIKeyRoleAssignmentRequest {
+  APIKeyRoleAssignment api_key_role_assignment = 1;
+}
+
+message CreateAPIKeyRoleAssignmentResponse {
+  APIKeyRoleAssignment api_key_role_assignment = 1;
+}
+
+message ListAPIKeyRoleAssignmentsRequest {
+  string api_key_id = 1;
+  string page_token = 2;
+}
+
+message ListAPIKeyRoleAssignmentsResponse {
+  repeated APIKeyRoleAssignment api_key_role_assignments = 1;
+  string next_page_token = 2;
+}
+
+message DeleteAPIKeyRoleAssignmentRequest {
+  string id = 1;
+  string api_key_id = 2;
+}
+
+message DeleteAPIKeyRoleAssignmentResponse {}
+
+message AuthenticateAPIKeyRequest {
+  string secret_token = 1;
+}
+
+message AuthenticateAPIKeyResponse {
+  string api_key_id = 1;
+  string organization_id = 2;
+  repeated string actions = 3;
+}
+
+message CreateAuditLogEventRequest {
+  AuditLogEvent audit_log_event = 1;
+}
+
+message CreateAuditLogEventResponse {
+  AuditLogEvent audit_log_event = 1;
+}
+
+message ConsoleListAuditLogEventsRequest {
+  string page_token = 1;
+  string organization_id = 2;
+  string actor_user_id = 3;
+  string actor_session_id = 4;
+  string actor_api_key_id = 5;
+  string actor_backend_api_key_id = 6;
+  string actor_scim_api_key_id = 12;
+  AuditLogEventResourceType resource_type = 7;
+  string resource_id = 8;
+  google.protobuf.Timestamp filter_start_time = 9;
+  google.protobuf.Timestamp filter_end_time = 10;
+  string filter_event_name = 11;
+}
+
+message ConsoleListAuditLogEventsResponse {
+  repeated ConsoleAuditLogEvent audit_log_events = 1;
+  string next_page_token = 2;
+}
+
+message ConsoleListAuditLogEventNamesRequest {
+  string organization_id = 1;
+  string actor_api_key_id = 2;
+  string actor_backend_api_key_id = 3;
+  string actor_session_id = 4;
+  string actor_user_id = 5;
+  string actor_scim_api_key_id = 7;
+  AuditLogEventResourceType resource_type = 6;
+}
+
+message ConsoleListAuditLogEventNamesResponse {
+  repeated string event_names = 1;
+}
+
+message ConsoleCreateProjectRequest {
+  string display_name = 1;
+  string app_url = 2;
+}
+
+message ConsoleCreateProjectResponse {
+  Project project = 1;
+  string organization_id = 2;
+}
+
+message GetProjectOnboardingProgressRequest {}
+
+message GetProjectOnboardingProgressResponse {
+  ProjectOnboardingProgress progress = 1;
+}
+
+message UpdateProjectOnboardingProgressRequest {
+  ProjectOnboardingProgress progress = 1;
+}
+
+message UpdateProjectOnboardingProgressResponse {
+  ProjectOnboardingProgress progress = 1;
+}
+
+message ConsoleGetConfigurationRequest {}
+
+message ConsoleGetConfigurationResponse {
+  ConsoleConfiguration configuration = 1;
+}

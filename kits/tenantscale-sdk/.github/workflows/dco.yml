@@ -1,0 +1,36 @@
+name: DCO
+
+on:
+  pull_request_target:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check DCO sign-off
+        shell: bash
+        run: |
+          # Skip DCO check for bots (Dependabot, etc.) — their commits are GitHub-verified
+          if [ "${{ github.actor }}" = "dependabot[bot]" ] || [ "${{ github.event.pull_request.user.type }}" = "Bot" ]; then
+            echo "🤖 Bot PR — DCO check skipped (trusted automation)"
+            exit 0
+          fi
+          bad=0
+          for sha in $(git rev-list ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}); do
+            msg=$(git log --format="%B" -n 1 "$sha")
+            if ! echo "$msg" | grep -qi "Signed-off-by:"; then
+              echo "❌ Commit $sha missing DCO sign-off (use \`git commit -s\`)"
+              echo "   Subject: $(git log --format='%s' -n 1 "$sha")"
+              bad=$((bad + 1))
+            fi
+          done
+          if [ "$bad" -gt 0 ]; then
+            echo ""
+            echo "Fix: rebase and sign existing commits with: git rebase --signoff HEAD~$bad"
+            exit 1
+          fi
+          echo "✅ All commits have DCO sign-off"

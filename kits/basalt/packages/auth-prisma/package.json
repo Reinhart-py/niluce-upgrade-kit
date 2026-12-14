@@ -1,0 +1,59 @@
+{
+  "name": "@basaltkit/auth-prisma",
+  "version": "3.0.0",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "description": "Prisma-backed implementations of every @basaltkit/auth store (users, sessions, refresh tokens, one-time tokens, API keys, MFA) \u2014 the production reference backend (PostgreSQL/MySQL). Bring your own PrismaClient; ships a reference schema.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./schema.prisma": "./prisma/schema.prisma",
+    "./schema.mysql.prisma": "./prisma/schema.mysql.prisma"
+  },
+  "files": [
+    "dist",
+    "prisma"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@basaltkit/core": "workspace:^"
+  },
+  "peerDependencies": {
+    "@basaltkit/auth": "workspace:^"
+  },
+  "devDependencies": {
+    "@basaltkit/auth": "workspace:^",
+    "@basaltkit/tsconfig": "workspace:^",
+    "@types/node": "^26.6.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/basaltkit/basalt.git",
+    "directory": "packages/auth-prisma"
+  },
+  "homepage": "https://github.com/basaltkit/basalt/tree/main/packages/auth-prisma#readme",
+  "bugs": "https://github.com/basaltkit/basalt/issues",
+  "keywords": [
+    "basalt",
+    "typescript",
+    "auth",
+    "prisma",
+    "postgresql",
+    "store"
+  ]
+}

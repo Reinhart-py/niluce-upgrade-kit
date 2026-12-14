@@ -1,0 +1,51 @@
+{
+  "name": "@basaltkit/cache-tiered",
+  "version": "1.1.2",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "description": "Multi-level (tiered) cache driver for @basaltkit/cache \u2014 an in-process near cache in front of a far cache (Redis), with read backfill and write/invalidation fan-out. Zero dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@basaltkit/cache": "workspace:^"
+  },
+  "devDependencies": {
+    "@basaltkit/tsconfig": "workspace:^",
+    "@types/node": "^26.6.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/basaltkit/basalt.git",
+    "directory": "packages/cache-tiered"
+  },
+  "homepage": "https://github.com/basaltkit/basalt/tree/main/packages/cache-tiered#readme",
+  "bugs": "https://github.com/basaltkit/basalt/issues",
+  "keywords": [
+    "basalt",
+    "typescript",
+    "cache",
+    "tiered",
+    "multi-level"
+  ]
+}

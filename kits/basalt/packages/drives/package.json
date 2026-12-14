@@ -1,0 +1,71 @@
+{
+  "name": "@basaltkit/drives",
+  "version": "0.4.1",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "description": "Connect a tenant's external file-storage accounts (Google Drive, OneDrive/SharePoint, Dropbox) to a Basalt app: provider-neutral contract, encrypted credentials with refresh and rotation, paginated listing, streaming import into @basaltkit/files, and incremental sync.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@basaltkit/core": "workspace:^",
+    "@basaltkit/http": "workspace:^",
+    "@basaltkit/webhooks": "workspace:^"
+  },
+  "devDependencies": {
+    "@basaltkit/express": "workspace:^",
+    "@basaltkit/fastify": "workspace:^",
+    "@basaltkit/hono": "workspace:^",
+    "@basaltkit/tsconfig": "workspace:^",
+    "@hono/node-server": "^2.1.11",
+    "@types/express": "^5.0.0",
+    "@types/node": "^26.6.5",
+    "express": "^5.3.0",
+    "hono": "^4.13.21",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5",
+    "zod": "^4.6.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/basaltkit/basalt.git",
+    "directory": "packages/drives"
+  },
+  "homepage": "https://github.com/basaltkit/basalt/tree/main/packages/drives#readme",
+  "bugs": "https://github.com/basaltkit/basalt/issues",
+  "keywords": [
+    "basalt",
+    "google-drive",
+    "onedrive",
+    "sharepoint",
+    "dropbox",
+    "oauth",
+    "file-import",
+    "multi-tenant"
+  ],
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  }
+}

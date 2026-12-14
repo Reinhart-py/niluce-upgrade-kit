@@ -1,0 +1,50 @@
+{
+  "name": "pg-integration",
+  "private": true,
+  "type": "module",
+  "description": "Integration harness: exercises @basaltkit/prisma against a real PostgreSQL server (gated on TEST_DATABASE_URL). Not part of the default test run.",
+  "scripts": {
+    "prisma:generate": "prisma generate",
+    "db:push": "prisma db push --accept-data-loss",
+    "test:integration": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@basaltkit/core": "workspace:*",
+    "@basaltkit/prisma": "workspace:*",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@basaltkit/activity": "workspace:*",
+    "@basaltkit/activity-prisma": "workspace:*",
+    "@basaltkit/audit": "workspace:*",
+    "@basaltkit/audit-prisma": "workspace:*",
+    "@basaltkit/auth": "workspace:*",
+    "@basaltkit/auth-prisma": "workspace:*",
+    "@basaltkit/comments": "workspace:*",
+    "@basaltkit/comments-prisma": "workspace:*",
+    "@basaltkit/events": "workspace:*",
+    "@basaltkit/events-prisma": "workspace:*",
+    "@basaltkit/notifications": "workspace:*",
+    "@basaltkit/notifications-prisma": "workspace:*",
+    "@basaltkit/permissions": "workspace:*",
+    "@basaltkit/permissions-prisma": "workspace:*",
+    "@basaltkit/search-postgres": "workspace:*",
+    "@basaltkit/subscriptions": "workspace:*",
+    "@basaltkit/subscriptions-prisma": "workspace:*",
+    "@basaltkit/teams": "workspace:*",
+    "@basaltkit/teams-prisma": "workspace:*",
+    "@basaltkit/tenancy": "workspace:*",
+    "@basaltkit/tenancy-prisma": "workspace:*",
+    "@basaltkit/tsconfig": "workspace:*",
+    "@basaltkit/webhooks": "workspace:*",
+    "@basaltkit/webhooks-prisma": "workspace:*",
+    "@types/node": "^26.6.5",
+    "@types/pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}

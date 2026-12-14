@@ -1,0 +1,222 @@
+import { createHash } from 'node:crypto'
+import { describe, expect, it } from 'vitest'
+import { createApp, definePlugin, ensureMetadata, runWithContext } from '@basaltkit/core'
+import {
+  DEFAULT_MAX_TEMPORARY_UPLOAD_URL_TTL,
+  Disk,
+  LocalStorageDriver,
+  STORAGE,
+  storagePlugin,
+  StorageContentTypeError,
+  StorageInvalidKeyError,
+  StorageTenantRequiredError,
+  StorageTooLargeError,
+  StorageUploadUrlInvalidError,
+  TemporaryUploadUrlUnsupportedError,
+  TemporaryUrlTtlTooLongError,
+  type StorageDriver,
+  type TemporaryUploadUrl,
+  type TemporaryUploadUrlDriverOptions,
+} from '../src/index.js'
+
+/** In-memory driver that records every presigned-upload request. */
+class UploadSigningDriver implements StorageDriver {
+  readonly name = 'upload-signing'
+  calls: { path: string; expiresInMs: number; options: TemporaryUploadUrlDriverOptions }[] = []
+  async put() {}
+  async get() {
+    return Buffer.alloc(0)
+  }
+  async exists() {
+    return false
+  }
+  async delete() {
+    return false
+  }
+  async list() {
+    return []
+  }
+  async temporaryUploadUrl(
+    path: string,
+    expiresInMs: number,
+    options: TemporaryUploadUrlDriverOptions,
+  ): Promise<TemporaryUploadUrl> {
+    this.calls.push({ path, expiresInMs, options })
+    return {
+      url: `https://signed.test/${path}`,
+      method: 'PUT',
+      headers: { 'Content-Type': options.contentType },
+      expiresAt: new Date(Date.now() + expiresInMs),
+    }
+  }
+  async disconnect() {}
+}
+
+const sha = createHash('sha256').update('hello').digest('base64')
+const as = <T>(id: string, fn: () => Promise<T>) => runWithContext({ tenant: { id } }, fn)
+const fakeTenancy = definePlugin({
+  name: 'test:tenancy-marker',
+  register({ container }) {
+    ensureMetadata(container).add('tenancy:active', true)
+  },
+})
+
+describe('Disk.temporaryUploadUrl (BK-005)', () => {
+  it('prefixes the tenant scope and forwards the bound headers to the driver', async () => {
+    const driver = new UploadSigningDriver()
+    const disk = new Disk('uploads', driver)
+    const result = await as('acme', () =>
+      disk.temporaryUploadUrl('avatars/u1.png', {
+        expiresIn: '5m',
+        contentType: 'image/png',
+        contentLength: 1234,
+        checksumSha256: sha,
+      }),
+    )
+    expect(result.url).toBe('https://signed.test/tenants/acme/avatars/u1.png')
+    expect(result.method).toBe('PUT')
+    expect(result.key).toBe('tenants/acme/avatars/u1.png')
+    expect(driver.calls[0]).toEqual({
+      path: 'tenants/acme/avatars/u1.png',
+      expiresInMs: 5 * 60_000,
+      options: { contentType: 'image/png', contentLength: 1234, checksumSha256: sha },
+    })
+  })
+
+  it('drivers without the capability throw STORAGE_UPLOAD_URL_UNSUPPORTED', async () => {
+    const disk = new Disk('local', new LocalStorageDriver({ root: '/tmp/never-used' }), { scope: null })
+    const attempt = disk.temporaryUploadUrl('a.png', { expiresIn: '5m', contentType: 'image/png' })
+    await expect(attempt).rejects.toBeInstanceOf(TemporaryUploadUrlUnsupportedError)
+    await expect(attempt).rejects.toMatchObject({ code: 'STORAGE_UPLOAD_URL_UNSUPPORTED' })
+  })
+
+  it('validates the key like every other operation', async () => {
+    const driver = new UploadSigningDriver()
+    const disk = new Disk('uploads', driver, { scope: null })
+    for (const key of ['../x.png', '/abs.png', 'a/../../b.png', 'a\u0000.png']) {
+      await expect(disk.temporaryUploadUrl(key, { expiresIn: '5m', contentType: 'image/png' })).rejects.toBeInstanceOf(
+        StorageInvalidKeyError,
+      )
+    }
+    expect(driver.calls).toHaveLength(0)
+  })
+
+  it('fails closed without a tenant when tenancy is active', async () => {
+    const driver = new UploadSigningDriver()
+    const app = await createApp({ plugins: [fakeTenancy, storagePlugin({ disks: { s: { driver } } })] }).boot()
+    const disk = app.container.get(STORAGE).disk('s')
+    await expect(
+      disk.temporaryUploadUrl('tenants/victim/a.png', { expiresIn: '5m', contentType: 'image/png' }),
+    ).rejects.toBeInstanceOf(StorageTenantRequiredError)
+    expect(driver.calls).toHaveLength(0)
+  })
+
+  it('caps the lifetime at 1 hour by default, and rejects non-positive values', async () => {
+    expect(DEFAULT_MAX_TEMPORARY_UPLOAD_URL_TTL).toBe(60 * 60_000)
+    const disk = new Disk('s', new UploadSigningDriver(), { scope: null })
+    const opts = { contentType: 'image/png' }
+    await expect(disk.temporaryUploadUrl('a.png', { ...opts, expiresIn: '2h' })).rejects.toBeInstanceOf(
+      TemporaryUrlTtlTooLongError,
+    )
+    await expect(disk.temporaryUploadUrl('a.png', { ...opts, expiresIn: 0 })).rejects.toMatchObject({ status: 400 })
+    await expect(disk.temporaryUploadUrl('a.png', { ...opts, expiresIn: '1h' })).resolves.toBeDefined()
+  })
+
+  it('maxTemporaryUploadUrlTtl wins, else maxTemporaryUrlTtl tightens it; honoured through storagePlugin', async () => {
+    const opts = { contentType: 'image/png' }
+    const own = new Disk('s', new UploadSigningDriver(), {
+      scope: null,
+      maxTemporaryUrlTtl: '1d',
+      maxTemporaryUploadUrlTtl: '5m',
+    })
+    await expect(own.temporaryUploadUrl('a.png', { ...opts, expiresIn: '10m' })).rejects.toBeInstanceOf(
+      TemporaryUrlTtlTooLongError,
+    )
+
+    const tighter = new Disk('s', new UploadSigningDriver(), { scope: null, maxTemporaryUrlTtl: '2m' })
+    await expect(tighter.temporaryUploadUrl('a.png', { ...opts, expiresIn: '3m' })).rejects.toBeInstanceOf(
+      TemporaryUrlTtlTooLongError,
+    )
+    await expect(tighter.temporaryUploadUrl('a.png', { ...opts, expiresIn: '2m' })).resolves.toBeDefined()
+
+    // A looser download cap does not loosen the (1h) upload default.
+    const looser = new Disk('s', new UploadSigningDriver(), { scope: null, maxTemporaryUrlTtl: '1d' })
+    await expect(looser.temporaryUploadUrl('a.png', { ...opts, expiresIn: '2h' })).rejects.toBeInstanceOf(
+      TemporaryUrlTtlTooLongError,
+    )
+
+    const app = await createApp({
+      plugins: [
+        storagePlugin({
+          disks: { s: { driver: new UploadSigningDriver(), scope: null, maxTemporaryUploadUrlTtl: '5m' } },
+        }),
+      ],
+    }).boot()
+    await expect(
+      app.container.get(STORAGE).disk('s').temporaryUploadUrl('a.png', { ...opts, expiresIn: '10m' }),
+    ).rejects.toBeInstanceOf(TemporaryUrlTtlTooLongError)
+  })
+
+  it('always binds a content type, and validates length and checksum', async () => {
+    const driver = new UploadSigningDriver()
+    const disk = new Disk('s', driver, { scope: null })
+    const bad = [
+      { expiresIn: '5m', contentType: '' },
+      { expiresIn: '5m' },
+      { expiresIn: '5m', contentType: 'image/png\r\nx-evil: 1' },
+      { expiresIn: '5m', contentType: 'image/png', contentLength: -1 },
+      { expiresIn: '5m', contentType: 'image/png', contentLength: 1.5 },
+      { expiresIn: '5m', contentType: 'image/png', checksumSha256: 'not-base64!' },
+      { expiresIn: '5m', contentType: 'image/png', checksumSha256: Buffer.from('short').toString('base64') },
+    ]
+    for (const options of bad) {
+      await expect(disk.temporaryUploadUrl('a.png', options as never), JSON.stringify(options)).rejects.toBeInstanceOf(
+        StorageUploadUrlInvalidError,
+      )
+    }
+    expect(driver.calls).toHaveLength(0)
+  })
+
+  it('applies the opt-in allowedContentTypes / maxBytes guards to the declared values', async () => {
+    const disk = new Disk('s', new UploadSigningDriver(), { scope: null })
+    const guards = { allowedContentTypes: ['image/png'], maxBytes: 1000 }
+    await expect(
+      disk.temporaryUploadUrl('a.html', { expiresIn: '5m', contentType: 'text/html', contentLength: 10, ...guards }),
+    ).rejects.toBeInstanceOf(StorageContentTypeError)
+    await expect(
+      disk.temporaryUploadUrl('a.png', { expiresIn: '5m', contentType: 'image/png', contentLength: 5000, ...guards }),
+    ).rejects.toBeInstanceOf(StorageTooLargeError)
+    // maxBytes without a declared length cannot be enforced by the signature: refused.
+    await expect(
+      disk.temporaryUploadUrl('a.png', { expiresIn: '5m', contentType: 'image/png', ...guards }),
+    ).rejects.toBeInstanceOf(StorageUploadUrlInvalidError)
+    await expect(
+      disk.temporaryUploadUrl('a.png', { expiresIn: '5m', contentType: 'image/png', contentLength: 999, ...guards }),
+    ).resolves.toMatchObject({ method: 'PUT' })
+  })
+})
+
+describe('signing endpoint validation (BK-005 phase 2)', () => {
+  it.each([
+    ['not a URL', 'minio:9000'],
+    ['a non-http scheme', 'ftp://files.example.com'],
+    // Built at runtime so secret scanners do not flag this fake credential.
+    ['embedded credentials', ['https://key', 'secret@files.example.com'].join(':')],
+    ['a query string', 'https://files.example.com?x=1'],
+    ['a fragment', 'https://files.example.com#f'],
+  ])('refuses %s before the driver is called', async (_label, endpoint) => {
+    const driver = new UploadSigningDriver()
+    const disk = new Disk('uploads', driver, { scope: null })
+    await expect(
+      disk.temporaryUploadUrl('a.png', { expiresIn: '5m', contentType: 'image/png', endpoint }),
+    ).rejects.toMatchObject({ code: 'STORAGE_SIGNING_ENDPOINT_INVALID', status: 400 })
+    expect(driver.calls).toHaveLength(0)
+  })
+
+  it('forwards a valid endpoint to the driver', async () => {
+    const driver = new UploadSigningDriver()
+    const disk = new Disk('uploads', driver, { scope: null })
+    await disk.temporaryUploadUrl('a.png', { expiresIn: '5m', contentType: 'image/png', endpoint: 'https://files.example.com' })
+    expect(driver.calls[0]?.options.endpoint).toBe('https://files.example.com')
+  })
+})

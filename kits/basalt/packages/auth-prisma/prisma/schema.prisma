@@ -1,0 +1,137 @@
+// Reference schema for @basaltkit/auth-prisma.
+//
+// Copy these models into your app's schema.prisma (or import them), run
+// `prisma migrate dev`, and pass the generated client to `prismaAuthStores()`.
+// Targets PostgreSQL — `scopes` and `recoveryCodes` use native scalar lists
+// (`String[]`). On a database without scalar-list support (e.g. SQLite), model
+// those two fields as `Json` and adapt, or use @basaltkit/auth-sqlite instead.
+//
+// MySQL: `String` maps to VARCHAR(191) and there are no scalar lists — use
+// `schema.mysql.prisma` instead (the long, unindexed columns widened with
+// `@db.Text`, `scopes`/`recoveryCodes` as `Json`); every indexed column is
+// short by design (hashed keys).
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model AuthUser {
+  id            String  @id
+  email         String  @unique
+  passwordHash  String
+  emailVerified Boolean @default(false)
+
+  @@map("auth_users")
+}
+
+model AuthSession {
+  id         String    @id
+  userId     String
+  expiresAt  DateTime
+  /// Last use, for the idle timeout (trackSessionActivity: true).
+  lastSeenAt DateTime?
+
+  @@index([userId])
+  @@map("auth_sessions")
+}
+
+model AuthRefreshToken {
+  token     String    @id
+  familyId  String
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  @@index([familyId])
+  @@index([userId])
+  @@map("auth_refresh_tokens")
+}
+
+model AuthToken {
+  token     String    @id
+  userId    String
+  purpose   String
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  @@index([userId, purpose])
+  @@map("auth_tokens")
+}
+
+model AuthApiKey {
+  id         String    @id
+  name       String
+  prefix     String
+  hash       String    @unique
+  tenantId   String?
+  userId     String?
+  scopes     String[]
+  createdAt  DateTime
+  expiresAt  DateTime?
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  // 3.0: API key lifecycle (migration `add_api_key_lifecycle`).
+  serviceId             String?
+  previousHash          String?   @unique
+  previousHashExpiresAt DateTime?
+  rotatedAt             DateTime?
+  allowedIps            String[]  @default([])
+  meta                  Json?
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([serviceId])
+  @@map("auth_api_keys")
+}
+
+model AuthMfa {
+  userId        String   @id
+  secret        String
+  enabled       Boolean  @default(false)
+  recoveryCodes String[]
+  lastUsedStep  Int?
+
+  @@map("auth_mfa")
+}
+
+model AuthTokenVersion {
+  userId  String @id
+  version Int    @default(0)
+
+  @@map("auth_token_versions")
+}
+
+model AuthAccountLink {
+  // SHA-256 (hex) of provider + NUL + subject — the natural key hashed so the
+  // primary key stays short on MySQL (an OIDC `sub` may be 255 characters).
+  id        String   @id
+  provider  String
+  subject   String
+  userId    String
+  email     String
+  createdAt DateTime
+
+  @@index([userId])
+  @@map("auth_account_links")
+}
+
+model AuthPasskey {
+  // SHA-256 (hex) of the credential id (credential ids reach 1 023 bytes).
+  id           String    @id
+  credentialId String
+  userId       String
+  publicKey    String
+  counter      BigInt
+  transports   String?
+  deviceName   String?
+  createdAt    DateTime
+  lastUsedAt   DateTime?
+
+  @@index([userId])
+  @@map("auth_passkeys")
+}

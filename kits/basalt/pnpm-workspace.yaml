@@ -1,0 +1,205 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+  - "tooling/*"
+allowBuilds:
+  '@prisma/client': true
+  '@prisma/engines': true
+  esbuild: true
+  msgpackr-extract: true
+  prisma: true
+  sharp: false
+  # Pulled in by the Prisma 8 CLI's platform packages (apps/prisma8-integration);
+  # the harness never runs a Worker, so its binary download is not needed.
+  workerd: false
+auditConfig:
+  ignoreGhsas:
+    # vite dev-server `server.fs.deny` bypass (Windows) — reaches us only through
+    # vitepress (docs tooling), which pins vite 5; it never ships in a published
+    # package and doesn't affect the built static docs. Not fixable without
+    # breaking vitepress. Production deps are audited normally.
+    - GHSA-fx2h-pf6j-xcff
+    # nanoid infinite-loop with attacker-controlled CUSTOM alphabets. Reaches us
+    # only through build tooling (vite>postcss>nanoid, via vitest/vitepress/
+    # tailwind); never in a published package, and we never pass a custom
+    # generator. Dev/build-only; not exploitable here.
+    - GHSA-2v37-7h3g-55p8
+    # deepmerge-ts stack exhaustion on deeply-recursive object graphs. Reaches us
+    # only through the Prisma CLI's config parsing (@prisma/client>prisma>@prisma/
+    # config>deepmerge-ts) at build/dev time — pinned by Prisma, not overridable
+    # without breaking @prisma/config, and never on a request path. Low real-world
+    # exploitability; production runtime deps are unaffected.
+    - GHSA-ggr8-5vv4-36mx
+    # The three below are the same vitepress corner as GHSA-fx2h-pf6j-xcff above,
+    # and they are here for the same reason: the fixes landed in vite 6.4.2 and
+    # 6.4.3, the 5.x line stops at 5.4.21 with no backport, and vitepress — 1.6.4,
+    # the newest there is — requires `vite ^5.4.14`. There is no version of this
+    # tree that satisfies both, short of dropping vitepress.
+    #
+    # All three are dev-server holes: they need someone to be running
+    # `pnpm docs:dev` and to visit a hostile page while it is up. They are not in
+    # any published package and not in the static site the docs build emits.
+    #
+    # esbuild dev-server reads any origin's requests and returns the response:
+    - GHSA-67mh-4wv8-2f99
+    # vite path traversal through an optimized dep's `.map` handling:
+    - GHSA-4w7w-66w2-5vf9
+    # vite/launch-editor NTLMv2 hash disclosure via UNC paths, Windows only:
+    - GHSA-v6wh-96g9-6wx3
+    # uuid <11.1.1 missing bounds check on a caller-supplied `buf`. Only v3, v5
+    # and v6 take a `buf`, and only gaxios and hyperid bring uuid here — gaxios
+    # calls `v4()` for a multipart boundary (gaxios.js:417) and hyperid is
+    # bench-only. The vulnerable functions are never called, and raising uuid two
+    # majors under someone else's peer SDK buys nothing for it. Revisit if a
+    # direct dependency ever starts using v3/v5/v6.
+    - GHSA-w5hq-g745-h8pq
+    # vite <=6.4.3 bundles a launch-editor whose `fs.existsSync()` check can be
+    # steered by the requested path (dev server only). The same vitepress corner
+    # as GHSA-fx2h-pf6j-xcff: the fix is vite 6.4.4 and vitepress requires
+    # `vite ^5.4.14`. The standalone launch-editor (via @changesets/cli) is
+    # raised by an override below, not covered by this entry's reasoning.
+    - GHSA-587h-7wmj-h5pm
+
+minimumReleaseAgeExclude:
+  - '@typescript-eslint/eslint-plugin@8.68.0'
+  - '@typescript-eslint/parser@8.68.0'
+  - '@typescript-eslint/project-service@8.68.0'
+  - '@typescript-eslint/scope-manager@8.68.0'
+  - '@typescript-eslint/tsconfig-utils@8.68.0'
+  - '@typescript-eslint/type-utils@8.68.0'
+  - '@typescript-eslint/types@8.68.0'
+  - '@typescript-eslint/typescript-estree@8.68.0'
+  - '@typescript-eslint/utils@8.68.0'
+  - '@typescript-eslint/visitor-keys@8.68.0'
+  - eslint@10.9.1
+  - typescript-eslint@8.68.0
+  - '@types/node@26.3.0'
+  - bullmq@6.2.1
+  # apps/prisma8-integration tracks the Prisma 8 release candidate, so its exact
+  # RC versions are always younger than minimumReleaseAge. Pinned, private, never
+  # in a published package; bump these with the RC (see that app's README).
+  - '@prisma/composer-cli@0.34.0'
+  - '@prisma/composer@0.34.0'
+  - '@prisma/orm-family-sql@8.0.0-rc.20'
+  - '@prisma/orm-framework@8.0.0-rc.20'
+  - '@prisma/orm-postgres@8.0.0-rc.20'
+  - '@prisma/orm-target-postgres@8.0.0-rc.20'
+  - '@prisma/orm-toolchain@8.0.0-rc.20'
+  - prisma@8.0.0-rc.27
+
+# The zod entry below no longer forces a major — every package now declares
+# zod 4 — but it keeps the whole tree on one copy and one tested version.
+overrides:
+  # GHSA-37g9-w4hg-h9qr (high, 2026-12): ws 8.x below 8.23.0 answers every ping
+  # with a pong without bound, so a peer can exhaust memory. Every copy here is a
+  # dev tool's (docs > wrangler > miniflare; the Prisma 8 harness): same major,
+  # so raising it within 8.x is safe.
+  ws: ^8.23.1
+  # GHSA-25mm-r35j-6hgm, -mhqm-9wj8-w7r4, -jmj2-9c5q-vw73 and the rest of the
+  # 2026-12 node-tar wave (high): symlink/linkpath escapes, PAX header parsing,
+  # extraction deadlocks — all fixed in 8.0.2+ (pinned at 8.0.4: newer ones are younger than the release-age gate; raise it once they are not). The only copy is the Prisma 8
+  # harness's (prisma rc > @prisma/compute-sdk > @vercel/nft > @mapbox/node-pre-gyp,
+  # which asks for ^7): tar 8 keeps the CommonJS entry node-pre-gyp requires.
+  # Dev-only, never in a published package.
+  tar: 8.0.4
+  # GHSA-ghv9-86vm-4v8m (critical, 2026-12): cross-spawn below 7.1.0 lets an
+  # argument inject a command when it spawns a batch file on Windows. Every copy
+  # here is a build tool's (eslint, prisma's CLI through @prisma/dev,
+  # foreground-child): one major, 7.0.6, so raising it within 7.x is safe.
+  cross-spawn: ^7.1.2
+  # GHSA-3f6p-5ww8-9rcr (high): mysql2 < 3.22.0 can be downgraded to the
+  # mysql_clear_password auth plugin by a hostile server, leaking the password
+  # in plaintext. It reaches us inside Prisma (@prisma/client > prisma > mysql2),
+  # which pins an older range — so an override is the only way to raise it.
+  #
+  # Overridden rather than ignored: unlike every entry in `auditConfig` above,
+  # this one is NOT build-only. It travels in @basaltkit/prisma's dependency
+  # tree, so an app using @basaltkit/prisma against MySQL would really be
+  # exposed. This repo runs Postgres/SQLite, which is why nothing here breaks.
+  mysql2: ^3.24.2
+  # GHSA-x5fp-wj9c-mxmx and GHSA-4mjr-xmp4-gh2g (moderate): qs below 6.16.0 can
+  # be made to blow past `arrayLimit` through comma-parsed bracket keys, and to
+  # spend unbounded time when an attacker controls what `isBuffer` sees.
+  #
+  # Overridden, not ignored, for the reason the two entries above are: this one
+  # parses query strings on the request path of every application built on
+  # @basaltkit/express. Express pins a range that stops short of the fix, so an
+  # override is the only way to raise it; 6.16 is the same major and the parser's
+  # behaviour for well-formed input is unchanged.
+  qs: ^6.16.0
+  # GHSA-27r3-jxmh-p828 (high): body-parser 2.0.0–2.3.x accepts trailing bytes
+  # after a compressed request body, a denial of service. Overridden, not
+  # ignored, for the reason qs is: it parses request bodies on the request path
+  # of every application built on @basaltkit/express (and drives' express
+  # endpoint). Express 5 pins a range that admits 2.3.x; 2.4.0 is the same major.
+  body-parser: ^2.4.0
+  # GHSA-qhr7-859c-m2p7 and the parseCommaParts advisory (high): brace-expansion
+  # below 5.0.11 recurses without bound on nested or comma-heavy brace groups.
+  # It reaches us only through eslint's minimatch (dev tooling), but eslint pins
+  # a range that admits the vulnerable 5.0.x; 5.0.11 is a patch on the same line.
+  brace-expansion: ^5.0.11
+  # GHSA-q5qw-h33p-qvwr and GHSA-88fw-hqm2-52qc (high, hono < 4.12.25) and
+  # GHSA-r5fr-rjxr-66jc (high, lodash <= 4.17.23). They reach us only through the
+  # Prisma 8 release-candidate CLI's platform packages (prisma > @prisma/composer >
+  # alchemy > @prisma/dev, @neon/functions, chevrotain), a devDependency of the
+  # private apps/prisma8-integration. Overridden by range, not ignored: only the
+  # vulnerable versions move, to the patched lines the workspace already resolves
+  # (hono 4.13 for @basaltkit/hono, lodash 4.18), same majors.
+  'hono@<4.12.25': ^4.13.13
+  'lodash@<4.17.24': ^4.18.1
+  # GHSA-7589-6fvf-x4pw (high): effect <= 3.22.0 compiles Schema.TemplateLiteral
+  # into a regex open to ReDoS. It reaches us through Prisma's CLI config loader
+  # (prisma > @prisma/config > effect), which pins effect 3.20.0 exactly, so an
+  # override is the only way to raise it. Overridden by range: only the
+  # vulnerable 3.x moves, to the patched line on the same major; the effect 4.x
+  # that the Prisma 8 RC pulls in is outside the advisory and stays put.
+  'effect@<3.22.1': ^3.22.5
+  # GHSA-5jgf-p345-68v8, GHSA-f65p-4m7j-42xc, GHSA-fph4-wmhf-6fwf (high):
+  # fast-uri can be made to disagree with the WHATWG parser about a URL's host —
+  # skipped IDN normalisation, and SSRF through hosts it parses differently from
+  # the fetcher that later resolves them. It arrives through fastify's validation
+  # stack (fastify > ajv / fast-json-stringify), which pins ranges below the
+  # patched versions, so an override is the only way to raise it.
+  #
+  # Overridden rather than ignored: this one sits on the request path of every
+  # application built on @basaltkit/fastify, not in build tooling. Two majors are
+  # installed, each patched on its own line.
+  'fast-uri@3': ^3.1.7
+  'fast-uri@4': ^4.1.4
+  # Advisories published after 1.12 (2026-10), raised in place rather than ignored:
+  # - proxy-addr (critical, IP spoofing via IPv4-mapped addresses): Express
+  #   resolves `trust proxy` through it, so it decides `request.ip` — and with it
+  #   rate-limit keys and IP allowlists — for every app on @basaltkit/express.
+  # - source-map-js (high, event-loop DoS): reaches us through prisma's tooling.
+  # - shell-quote (critical, command injection in quote()): dev tooling only
+  #   (@changesets/cli > launch-editor), raised because the fix is a minor.
+  # - vue (high, @vue/server-renderer XSS): docs tooling only (vitepress); the
+  #   whole vue line is raised together so its exact-pinned subpackages agree.
+  proxy-addr: ^2.0.8
+  source-map-js: ^1.2.2
+  # Advisories published 2026-10, raised in place (dev/docs tooling only):
+  # - markdown-it (high, GHSA-r7fv-28h4-cvq7 / GHSA-gfr2-rv44-r23c, quadratic
+  #   rendering): docs tooling (typedoc, vitepress); 14.3.3 is the same major.
+  # - launch-editor (high, GHSA-587h-7wmj-h5pm): @changesets/cli; a patch release.
+  markdown-it: ^14.3.3
+  launch-editor: ^2.14.2
+  shell-quote: ^1.11.0
+  vue: ^3.5.42
+  jsdom: ^30.0.1
+  '@types/node': ^26.3.0
+  tailwind-merge: ^3.6.0
+  bullmq: ^6.2.1
+  '@hono/node-server': ^2.1.3
+  ioredis: ^6.0.0
+  pino: ^10.4.0
+  eslint: ^10.9.1
+  react: ^19.2.8
+  react-dom: ^19.2.8
+  '@types/react': ^19.2.18
+  '@types/react-dom': ^19.2.5
+  # Peers declare `^4.0.0`, which is the honest claim to a consumer; this pins
+  # what the repo is actually tested against, so a stale transitive copy cannot
+  # make a suite pass here and fail for someone on a newer 4.x.
+  zod: ^4.5.4
+  vitest: ^4.1.11
+  '@vitest/coverage-v8': ^4.1.11

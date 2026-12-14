@@ -1,0 +1,62 @@
+{
+  "name": "@tenantscale/koa",
+  "version": "0.1.1",
+  "description": "Koa middleware adapter for TenantScale — API key auth, plan enforcement, rate limiting, audit logging",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "clean": "rm -rf dist",
+    "lint": "oxlint src/"
+  },
+  "dependencies": {
+    "@tenantscale/sdk": "workspace:*"
+  },
+  "peerDependencies": {
+    "koa": "^2.15.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.4",
+    "@types/koa": "^3.0.3",
+    "koa": "^3.2.1",
+    "typescript": "^7.0.2"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TenantScale/sdk.git",
+    "directory": "packages/koa"
+  },
+  "keywords": [
+    "multi-tenant",
+    "saas",
+    "koa",
+    "middleware",
+    "tenant-isolation",
+    "b2b",
+    "tenantscale"
+  ],
+  "bugs": {
+    "url": "https://github.com/TenantScale/sdk/issues"
+  },
+  "homepage": "https://github.com/TenantScale/sdk",
+  "engines": {
+    "node": ">=22"
+  }
+}

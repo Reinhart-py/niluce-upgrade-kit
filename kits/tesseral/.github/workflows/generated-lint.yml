@@ -1,0 +1,43 @@
+name: generated-lint
+on:
+  push:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  proto:
+    name: make proto
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 1.24
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: bufbuild/buf-action@v1
+        with:
+          setup_only: true
+      - name: make proto
+        run: |
+          npm install
+          make proto
+      - name: check if index is dirty
+        run: git diff --exit-code
+  queries:
+    name: make queries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: sqlc-dev/setup-sqlc@v4
+        with:
+          sqlc-version: '1.29.0'
+      - name: sqlc
+        run: |
+          rm -r internal/store/queries internal/backend/store/queries internal/frontend/store/queries internal/intermediate/store/queries internal/saml/store/queries internal/scim/store/queries
+          sqlc -f ./sqlc/sqlc.yaml generate
+      - name: check if index is dirty
+        run: git diff --exit-code
