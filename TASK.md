@@ -12,6 +12,63 @@ That is why it looks thin and inconsistent. Fixing the design system is step 1. 
 
 ---
 
+## Suite-wide audit (2026-12-15 pass)
+
+This pass looked at every module, not just the portal. Nothing changed in the portal since the
+first audit. The only recent work was in `smart-audit` (shared sign-in and welcome panel, a home
+button, common wording). The portal verdict below still stands.
+
+| Module | Version | State | Main issue |
+|---|---|---|---|
+| portal | 1.0.0 | strong backend, weak UI | thin shared UI, clutter (sections A to H below) |
+| sales-crm | 1.89 | huge, no safety net | 2087 files, own CSS 59 files / ~17.8k lines, **0 tests**, dated AdminLTE look |
+| accounting | 2.11.0 | mature | 113 tests, fine; UI not aligned with the suite |
+| einvoicing | 1.41.9 | mature | most iterated backend, 76 tests |
+| smart-audit | 1.16.2 | most polished UI | SPA, actively worked, good shape |
+| smart-expense | 1.6.9 | ok | small, iterated |
+| smart-marketing | 1.7.1 | ok | small, iterated |
+| hr-suite | 1.0.0 | ok, still v1 | 52 tests, plain UI |
+| data-gen | 1.0.0 | ok | 1 test only |
+| bk-auto | 0.1.0 | immature | FastAPI + React, needs Docker (not cPanel), 11 tests |
+| agentic-sales | - | prototype | 32 files, no UI, **0 tests** |
+| ai-voice-worker | - | barely started | 7 files, headless, **0 tests** |
+| landing-page-builder | - | nascent | 13 files |
+| in-dialer-android | 1.3.0 | works | Kotlin app, **0 unit tests** |
+| integrations / tally-connector | - | small connectors | **0 tests** |
+
+Key points from this pass:
+
+- **sales-crm is the biggest risk, not the portal.** 2087 files, about 17.8k lines of own CSS in
+  59 files, and zero tests. The UI is a dated AdminLTE theme that does not match the rest of the
+  suite. Untested plus sprawling means fragile and inconsistent. See new issue S below.
+- **Three UI worlds, no shared design.** Portal hand-rolled kit, accounting and smart-audit as JS
+  apps, CRM on AdminLTE. Nothing shares a palette or components. This is why the whole suite feels
+  immature. One shared design system across all three is the biggest single lever (section A).
+- **The AI agents are still the weakest** (agentic-sales, ai-voice-worker). No change. See section D.
+- **Mature and fine, leave mostly alone:** einvoicing, accounting, smart-audit, smart-expense,
+  smart-marketing.
+- **Correction to the first audit:** the portal has about 3920 CSS lines in total, but the reusable
+  `nsw-ui` layer is still only about 242 lines. Styling is scattered, not centralized. The verdict
+  is the same, the earlier number was just understated.
+
+---
+
+## S. sales-crm (new, high priority)
+
+23. **Zero tests on a 2087-file app.** The CRM has no test suite at all. Any change is a gamble.
+    - Fix: add a basic test harness and cover the money and lead paths first (pipeline, dialer,
+      billing hooks). Reference the test layout in `kits/runsite-saas-kit` (FastAPI) if you move
+      logic to the API, else a simple PHP test runner.
+24. **CSS sprawl and dated theme.** 59 own CSS files, ~17.8k lines, on top of AdminLTE and Bootstrap.
+    The look is old and does not match the portal or the JS apps.
+    - Fix: once the shared design system exists (section A), reskin the CRM views on top of it and
+      retire most of the own CSS. Keep AdminLTE only if the timeline does not allow a reskin yet.
+25. **Not aligned with the rest of the suite.** Different palette, different components, different
+    feel from the portal and accounting.
+    - Fix: same shared design system. This is the clearest example of the "three UI worlds" problem.
+
+---
+
 ## A. UI and layout (fix these first)
 
 1. **Not responsive on all screens.** The user had to zoom from 100% to 150% for the ratio to look right.
